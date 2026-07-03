@@ -1,15 +1,27 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 
-from logic import sign_attendance, get_today_report, get_my_progress
+from logic import (
+    sign_attendance,
+    get_today_report,
+    get_my_progress
+)
+
 from offline_storage import save_offline
 
-app = FastAPI(title="14-Day Python Challenge API")
+# --------------------------------------------------
+# FASTAPI APPLICATION
+# --------------------------------------------------
+app = FastAPI(
+    title="StudyTracker API",
+    version="1.0.0",
+    description="Backend API for the StudyTracker application."
+)
 
 
-# -------------------------
+# --------------------------------------------------
 # DATA MODEL
-# -------------------------
+# --------------------------------------------------
 class Attendance(BaseModel):
     name: str
     studied: str
@@ -18,11 +30,15 @@ class Attendance(BaseModel):
     project: str
 
 
-# -------------------------
-# SIGN ATTENDANCE (CORE ENDPOINT)
-# -------------------------
+# --------------------------------------------------
+# SIGN ATTENDANCE
+# --------------------------------------------------
 @app.post("/attendance/sign")
 def sign(att: Attendance):
+    """
+    Records attendance for a student.
+    """
+
     try:
         success = sign_attendance(
             att.name,
@@ -32,15 +48,13 @@ def sign(att: Attendance):
             att.project
         )
 
-        # Already signed case
         if not success:
             return {
                 "status": "failed",
                 "data": None,
-                "message": "Already signed today"
+                "message": "You have already signed in today."
             }
 
-        # Success case (Google Sheets worked)
         return {
             "status": "success",
             "data": {
@@ -50,11 +64,11 @@ def sign(att: Attendance):
                 "topics": att.topics,
                 "project": att.project
             },
-            "message": "Attendance recorded successfully"
+            "message": "Attendance recorded successfully."
         }
 
     except Exception:
-        # OFFLINE BACKUP (FAIL SAFE)
+        # Offline backup if Google Sheets is unavailable
         save_offline(
             att.name,
             att.studied,
@@ -72,21 +86,26 @@ def sign(att: Attendance):
                 "topics": att.topics,
                 "project": att.project
             },
-            "message": "Google Sheets failed, saved offline successfully"
+            "message": "Google Sheets unavailable. Attendance saved locally."
         }
 
 
-# -------------------------
-# TODAY REPORT
-# -------------------------
+# --------------------------------------------------
+# TODAY'S ATTENDANCE
+# --------------------------------------------------
 @app.get("/attendance/today")
 def today_report():
+    """
+    Returns today's attendance records.
+    """
+
     try:
         return {
             "status": "success",
             "data": get_today_report(),
-            "message": "Today's attendance fetched successfully"
+            "message": "Today's attendance retrieved successfully."
         }
+
     except Exception as e:
         return {
             "status": "error",
@@ -95,17 +114,22 @@ def today_report():
         }
 
 
-# -------------------------
-# PROGRESS TRACKING
-# -------------------------
+# --------------------------------------------------
+# USER PROGRESS
+# --------------------------------------------------
 @app.get("/progress/{name}")
 def progress(name: str):
+    """
+    Returns a user's study progress.
+    """
+
     try:
         return {
             "status": "success",
             "data": get_my_progress(name),
-            "message": "Progress fetched successfully"
+            "message": "Progress retrieved successfully."
         }
+
     except Exception as e:
         return {
             "status": "error",
