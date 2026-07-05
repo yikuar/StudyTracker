@@ -10,34 +10,48 @@ SCOPES = [
     "https://www.googleapis.com/auth/drive",
 ]
 
-# Change this if your spreadsheet name changes.
-SPREADSHEET_NAME = "Python 14 days challenge"
+SPREADSHEET_NAME = "StudyTracker"
 
-# Service Account Credentials File
-CREDENTIALS_FILE = "credentials.json"
+# ---------------------------------
+# CACHE (Keep one connection alive)
+# ---------------------------------
+
+_client = None
+_sheet = None
 
 
 def get_sheet():
     """
-    Connects to Google Sheets and returns
-    the first worksheet.
+    Returns a cached Google Sheet instance.
+    The connection is created only once.
     """
 
+    global _client
+    global _sheet
+
+    if _sheet is not None:
+        return _sheet
+
     try:
+
         creds = Credentials.from_service_account_file(
-            CREDENTIALS_FILE,
+            "credentials.json",
             scopes=SCOPES
         )
 
-        client = gspread.authorize(creds)
+        _client = gspread.authorize(creds)
 
-        sheet = client.open(SPREADSHEET_NAME).sheet1
+        _sheet = _client.open(
+            SPREADSHEET_NAME
+        ).sheet1
 
-        print("✅ Google Sheets connected successfully.")
+        print("✅ Connected to Google Sheets")
 
-        return sheet
+        return _sheet
 
     except Exception as e:
-        print("❌ Google Sheets connection failed.")
+
+        print("\n❌ Failed to connect to Google Sheets")
         print(e)
-        raises
+
+        raise

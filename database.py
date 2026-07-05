@@ -3,14 +3,14 @@ from config import get_sheet
 
 def get_sheet_instance():
     """
-    Returns the Google Sheet instance.
+    Returns the active Google Sheet instance.
     """
     return get_sheet()
 
 
 def get_all_records():
     """
-    Returns all records from the Google Sheet.
+    Returns all records from Google Sheets.
     """
     sheet = get_sheet_instance()
     return sheet.get_all_records()
@@ -18,10 +18,10 @@ def get_all_records():
 
 def add_record(record):
     """
-    Adds a new attendance record.
+    Adds one attendance record.
 
-    Expected format:
-    [Date, Name, Time, Studied, Hours, Topics, Project built]
+    Format:
+    [Date, Name, Time, Studied, Hours, Topics, Project]
     """
     sheet = get_sheet_instance()
     sheet.append_row(record)
@@ -29,24 +29,41 @@ def add_record(record):
 
 def get_today_records(today):
     """
-    Returns all attendance records for the specified date.
+    Returns attendance records for the given date.
     """
     records = get_all_records()
-    return [row for row in records if row.get("Date") == today]
+
+    return [
+        row
+        for row in records
+        if row.get("Date") == today
+    ]
 
 
 def student_signed_today(name, today):
     """
-    Checks whether a student has already signed attendance today.
-
-    Returns:
-        True  -> Student has already signed in.
-        False -> Student has not signed in.
+    Returns True if the student already signed today.
     """
-    records = get_today_records(today)
 
-    for row in records:
-        if row.get("Name", "").strip().lower() == name.strip().lower():
+    name = name.strip().lower()
+
+    for row in get_today_records(today):
+
+        if row.get("Name", "").strip().lower() == name:
             return True
 
     return False
+
+
+def get_student_records(name):
+    """
+    Returns all records for one student.
+    """
+
+    name = name.strip().lower()
+
+    return [
+        row
+        for row in get_all_records()
+        if row.get("Name", "").strip().lower() == name
+    ]

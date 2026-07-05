@@ -1,0 +1,66 @@
+<div class="panel">
+
+    <h3>
+        <i class="bi bi-trophy-fill"></i>
+        Top Learners
+    </h3>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Rank</th>
+                <th>Name</th>
+                <th>Hours</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+        {% if leaderboard %}
+
+            {% for student in leaderboard %}
+
+            <tr>
+
+                <td>
+
+                    {% if loop.index == 1 %}
+                        🥇
+                    {% elif loop.index == 2 %}
+                        🥈
+                    {% elif loop.index == 3 %}
+                        🥉
+                    {% else %}
+                        {{ loop.index }}
+                    {% endif %}
+
+                </td>
+
+                <td>{{ student[0] }}</td>
+
+                <td>{{ "%.1f"|format(student[1]) }}</td>
+
+            </tr>
+
+            {% endfor %}
+
+        {% else %}
+
+            <tr>
+
+                <td colspan="3">
+
+                    No learners yet.
+
+                </td>
+
+            </tr>
+
+        {% endif %}
+
+        </tbody>
+
+    </table>
+
+</div>

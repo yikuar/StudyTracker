@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}StudyTracker Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="wrapper">
+
+    {% include "components/sidebar.html" %}
+
+    <main class="main">
+
+        {% include "components/topbar.html" %}
+
+        <section class="welcome">
+
+            <div>
+                <h1>Welcome Back 👋</h1>
+                <p>Track your learning journey and achieve your goals.</p>
+            </div>
+
+            <div class="today-box">
+                <h3>Today's Goal</h3>
+                <h2>Stay Consistent</h2>
+            </div>
+
+        </section>
+
+        {% include "components/dashboard_cards.html" %}
+
+        <div class="dashboard-grid">
+
+            <div class="left-column">
+
+                {% include "components/attendance_form.html" %}
+
+                <div class="panel">
+
+                    <h3>
+                        <i class="bi bi-list-check"></i>
+                        Today's Attendance
+                    </h3>
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Name</th>
+                                <th>Hours</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                        {% if today_records %}
+
+                            {% for row in today_records %}
+
+                            <tr>
+
+                                <td>{{ row["Name"] }}</td>
+
+                                <td>{{ row["Hours"] }}</td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <tr>
+
+                                <td colspan="2">
+
+                                    No attendance today.
+
+                                </td>
+
+                            </tr>
+
+                        {% endif %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+            <div class="right-column">
+
+                {% include "components/chart.html" %}
+
+                {% include "components/leaderboard.html" %}
+
+            </div>
+
+        </div>
+
+        <div class="panel recent-panel" style="margin-top:24px;">
+
+    <h3>
+        <i class="bi bi-clock-history"></i>
+        Recent Activity
+    </h3>
+
+    <div class="recent-list">
+
+        {% if recent_activity %}
+
+            {% for item in recent_activity %}
+
+            <div class="recent-item">
+
+                <div class="recent-icon">
+                    ✅
+                </div>
+
+                <div class="recent-content">
+
+                    <strong>{{ item.name }}</strong>
+
+                    <p>
+                        Studied
+                        <strong>{{ item.hours }}</strong>
+                        hour(s)
+                    </p>
+
+                    {% if item.topics %}
+                    <small>
+                        📘 {{ item.topics }}
+                    </small>
+                    {% endif %}
+
+                    {% if item.project %}
+                    <small>
+                        💻 {{ item.project }}
+                    </small>
+                    {% endif %}
+
+                    <div class="recent-time">
+                        {{ item.time }}
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>No recent activity available.</p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</div>
+
+<script>
+window.chartLabels = {{ chart_labels | tojson }};
+window.chartHours = {{ chart_hours | tojson }};
+
+</script>
+
+</script>
+
+{% endblock %}

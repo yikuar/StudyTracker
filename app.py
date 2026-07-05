@@ -1,122 +1,72 @@
+from flask import Flask, render_template, request, redirect, url_for
+
 from logic import (
     sign_attendance,
     get_today_report,
-    get_my_progress
+    get_dashboard_stats,
+    get_leaderboard,
+    get_weekly_chart_data,
+    get_recent_activity,
 )
 
-
-def menu():
-    print("\n" + "=" * 45)
-    print("📚 STUDYTRACKER")
-    print("=" * 45)
-
-    print("\n1. Sign Attendance")
-    print("2. View Today's Attendance")
-    print("3. View My Progress")
-    print("4. Exit")
-
-    return input("\nChoose an option: ").strip()
+app = Flask(__name__)
 
 
-while True:
-    choice = menu()
+@app.route("/", methods=["GET", "POST"])
+def home():
 
-    # ---------------------------------------
-    # SIGN ATTENDANCE
-    # ---------------------------------------
-    if choice == "1":
-        name = input("Enter your name: ").strip()
-        studied = input("Did you study today? (Yes/No): ").strip()
-        hours = input("Hours studied: ").strip()
-        topics = input("What did you learn today?: ").strip()
-        project = input("What project did you build?: ").strip()
+    # ==========================
+    # Handle Attendance Form
+    # ==========================
 
-        success = sign_attendance(
-            name,
-            studied,
-            hours,
-            topics,
-            project
-        )
+    if request.method == "POST":
 
-        if success:
-            print("\n✅ Attendance recorded successfully!")
-        else:
-            print("\n⚠️ You have already signed in today.")
+        name = request.form.get("name", "").strip()
+        studied = request.form.get("studied", "Yes")
+        hours = request.form.get("hours", "0")
+        topics = request.form.get("topics", "")
+        project = request.form.get("project", "")
 
-    # ---------------------------------------
-    # TODAY'S ATTENDANCE
-    # ---------------------------------------
-    elif choice == "2":
-        print("\n" + "=" * 45)
-        print("📋 TODAY'S ATTENDANCE")
-        print("=" * 45)
+        if name:
 
-        records = get_today_report()
-
-        if not records:
-            print("\nNo attendance records found for today.\n")
-            continue
-
-        for record in records:
-            print("\n----------------------------------------")
-            print(f"👤 Name     : {record.get('Name', '')}")
-            print(f"🕒 Time     : {record.get('Time', '')}")
-            print(f"📚 Studied  : {record.get('Studied', '')}")
-            print(f"⏱ Hours    : {record.get('Hours', '')}")
-            print(f"📝 Topics   : {record.get('Topics', '')}")
-
-            project = (
-                record.get("Project built")
-                or record.get("Project")
-                or ""
+            sign_attendance(
+                name,
+                studied,
+                hours,
+                topics,
+                project
             )
 
-            print(f"💻 Projects : {project}")
+        return redirect(url_for("home"))
 
-        print("----------------------------------------")
+    # ==========================
+    # Dashboard Data
+    # ==========================
 
-    # ---------------------------------------
-    # MY PROGRESS
-    # ---------------------------------------
-    elif choice == "3":
-        name = input("Enter your name: ").strip()
+    stats = get_dashboard_stats()
 
-        data = get_my_progress(name)
+    today_records = get_today_report()
 
-        print("\n" + "=" * 45)
-        print("📊 MY PROGRESS")
-        print("=" * 45)
+    leaderboard = get_leaderboard()
 
-        print(f"👤 Name           : {data['name']}")
-        print(f"📅 Study Days     : {data['days']}")
-        print(f"⏱ Total Hours    : {data['hours']}")
-        print(f"🔥 Current Streak : {data['streak']}")
+    recent_activity = get_recent_activity()
 
-        print("\n📚 Topics Learned:")
-        if data["topics"]:
-            for topic in data["topics"]:
-                print(f"   • {topic}")
-        else:
-            print("   None")
+    chart_labels, chart_hours = get_weekly_chart_data()
 
-        print("\n💻 Projects Built:")
-        if data["projects"]:
-            for project in data["projects"]:
-                print(f"   • {project}")
-        else:
-            print("   None")
+    # ==========================
+    # Render Dashboard
+    # ==========================
 
-    # ---------------------------------------
-    # EXIT
-    # ---------------------------------------
-    elif choice == "4":
-        print("\n👋 Thank you for using StudyTracker.")
-        print("Keep learning. Keep building. 🚀")
-        break
+    return render_template(
+        "index.html",
+        stats=stats,
+        today_records=today_records,
+        leaderboard=leaderboard,
+        recent_activity=recent_activity,
+        chart_labels=chart_labels,
+        chart_hours=chart_hours
+    )
 
-    # ---------------------------------------
-    # INVALID OPTION
-    # ---------------------------------------
-    else:
-        print("\n❌ Invalid option. Please try again.")
+
+if __name__ == "__main__":
+    app.run(debug=True)
