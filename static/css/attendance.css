@@ -1,0 +1,169 @@
+/* ==========================================
+   ATTENDANCE TABLE
+========================================== */
+
+.attendance-panel{
+
+    margin-top:20px;
+
+}
+
+.panel-header{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    margin-bottom:18px;
+
+}
+
+.badge-count{
+
+    background:#2563eb;
+
+    color:#fff;
+
+    padding:6px 12px;
+
+    border-radius:30px;
+
+    font-size:13px;
+
+    font-weight:700;
+
+}
+
+.attendance-table{
+
+    width:100%;
+
+    border-collapse:collapse;
+
+}
+
+.attendance-table thead{
+
+    background:#f8fafc;
+
+}
+
+.attendance-table th{
+
+    padding:14px;
+
+    text-align:left;
+
+    font-size:14px;
+
+    color:#64748b;
+
+}
+
+.attendance-table td{
+
+    padding:15px;
+
+    border-top:1px solid #edf2f7;
+
+}
+
+.attendance-table tbody tr{
+
+    transition:.25s;
+
+}
+
+.attendance-table tbody tr:hover{
+
+    background:#f8fbff;
+
+}
+
+.student-info{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:12px;
+
+}
+
+.avatar{
+
+    width:42px;
+
+    height:42px;
+
+    border-radius:50%;
+
+    background:#2563eb;
+
+    color:white;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    font-weight:bold;
+
+    font-size:16px;
+
+}
+
+.status{
+
+    padding:6px 12px;
+
+    border-radius:30px;
+
+    font-size:12px;
+
+    font-weight:700;
+
+}
+
+.status.success{
+
+    background:#dcfce7;
+
+    color:#15803d;
+
+}
+
+.status.danger{
+
+    background:#fee2e2;
+
+    color:#dc2626;
+
+}
+
+.hour-badge{
+
+    background:#eff6ff;
+
+    color:#2563eb;
+
+    padding:6px 12px;
+
+    border-radius:25px;
+
+    font-weight:700;
+
+}
+
+.empty-row{
+
+    text-align:center;
+
+    padding:30px;
+
+    color:#94a3b8;
+
+}

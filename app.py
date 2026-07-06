@@ -1,4 +1,11 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import (
+    Flask,
+    render_template,
+    request,
+    redirect,
+    url_for,
+    flash,
+)
 
 from logic import (
     sign_attendance,
@@ -11,13 +18,12 @@ from logic import (
 
 app = Flask(__name__)
 
+# Required for flash messages
+app.secret_key = "studytracker_secret_key_v1"
+
 
 @app.route("/", methods=["GET", "POST"])
 def home():
-
-    # ==========================
-    # Handle Attendance Form
-    # ==========================
 
     if request.method == "POST":
 
@@ -27,21 +33,35 @@ def home():
         topics = request.form.get("topics", "")
         project = request.form.get("project", "")
 
-        if name:
+        if not name:
 
-            sign_attendance(
-                name,
-                studied,
-                hours,
-                topics,
-                project
+            flash("Please enter your name.", "warning")
+
+            return redirect(url_for("home"))
+
+        success = sign_attendance(
+            name,
+            studied,
+            hours,
+            topics,
+            project
+        )
+
+        if success:
+
+            flash(
+                "Attendance recorded successfully!",
+                "success"
+            )
+
+        else:
+
+            flash(
+                "You have already signed in today.",
+                "warning"
             )
 
         return redirect(url_for("home"))
-
-    # ==========================
-    # Dashboard Data
-    # ==========================
 
     stats = get_dashboard_stats()
 
@@ -53,10 +73,6 @@ def home():
 
     chart_labels, chart_hours = get_weekly_chart_data()
 
-    # ==========================
-    # Render Dashboard
-    # ==========================
-
     return render_template(
         "index.html",
         stats=stats,
@@ -64,7 +80,7 @@ def home():
         leaderboard=leaderboard,
         recent_activity=recent_activity,
         chart_labels=chart_labels,
-        chart_hours=chart_hours
+        chart_hours=chart_hours,
     )
 
 

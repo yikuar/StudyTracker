@@ -15,13 +15,21 @@
         <section class="welcome">
 
             <div>
+
                 <h1>Welcome Back 👋</h1>
-                <p>Track your learning journey and achieve your goals.</p>
+
+                <p>
+                    Track your learning journey and achieve your goals.
+                </p>
+
             </div>
 
             <div class="today-box">
+
                 <h3>Today's Goal</h3>
+
                 <h2>Stay Consistent</h2>
+
             </div>
 
         </section>
@@ -34,61 +42,7 @@
 
                 {% include "components/attendance_form.html" %}
 
-                <div class="panel">
-
-                    <h3>
-                        <i class="bi bi-list-check"></i>
-                        Today's Attendance
-                    </h3>
-
-                    <table>
-
-                        <thead>
-
-                            <tr>
-
-                                <th>Name</th>
-                                <th>Hours</th>
-
-                            </tr>
-
-                        </thead>
-
-                        <tbody>
-
-                        {% if today_records %}
-
-                            {% for row in today_records %}
-
-                            <tr>
-
-                                <td>{{ row["Name"] }}</td>
-
-                                <td>{{ row["Hours"] }}</td>
-
-                            </tr>
-
-                            {% endfor %}
-
-                        {% else %}
-
-                            <tr>
-
-                                <td colspan="2">
-
-                                    No attendance today.
-
-                                </td>
-
-                            </tr>
-
-                        {% endif %}
-
-                        </tbody>
-
-                    </table>
-
-                </div>
+                {% include "components/attendance_table.html" %}
 
             </div>
 
@@ -104,72 +58,101 @@
 
         <div class="panel recent-panel" style="margin-top:24px;">
 
-    <h3>
-        <i class="bi bi-clock-history"></i>
-        Recent Activity
-    </h3>
+            <h3>
 
-    <div class="recent-list">
+                <i class="bi bi-clock-history"></i>
 
-        {% if recent_activity %}
+                Recent Activity
 
-            {% for item in recent_activity %}
+            </h3>
 
-            <div class="recent-item">
+            <div class="recent-list">
 
-                <div class="recent-icon">
-                    ✅
-                </div>
+                {% if recent_activity %}
 
-                <div class="recent-content">
+                    {% for item in recent_activity %}
 
-                    <strong>{{ item.name }}</strong>
+                    <div class="recent-item">
 
-                    <p>
-                        Studied
-                        <strong>{{ item.hours }}</strong>
-                        hour(s)
-                    </p>
+                        <div class="recent-icon">
 
-                    {% if item.topics %}
-                    <small>
-                        📘 {{ item.topics }}
-                    </small>
-                    {% endif %}
+                            ✅
 
-                    {% if item.project %}
-                    <small>
-                        💻 {{ item.project }}
-                    </small>
-                    {% endif %}
+                        </div>
 
-                    <div class="recent-time">
-                        {{ item.time }}
+                        <div class="recent-content">
+
+                            <strong>
+
+                                {{ item.name }}
+
+                            </strong>
+
+                            <p>
+
+                                Studied
+
+                                <strong>
+
+                                    {{ item.hours }}
+
+                                </strong>
+
+                                hour(s)
+
+                            </p>
+
+                            {% if item.topics %}
+
+                            <small>
+
+                                📘 {{ item.topics }}
+
+                            </small>
+
+                            {% endif %}
+
+                            {% if item.project %}
+
+                            <small>
+
+                                💻 {{ item.project }}
+
+                            </small>
+
+                            {% endif %}
+
+                            <div class="recent-time">
+
+                                {{ item.time }}
+
+                            </div>
+
+                        </div>
+
                     </div>
 
-                </div>
+                    {% endfor %}
+
+                {% else %}
+
+                    <p>No recent activity available.</p>
+
+                {% endif %}
 
             </div>
 
-            {% endfor %}
+        </div>
 
-        {% else %}
-
-            <p>No recent activity available.</p>
-
-        {% endif %}
-
-    </div>
-
-</div>
+    </main>
 
 </div>
 
 <script>
-window.chartLabels = {{ chart_labels | tojson }};
-window.chartHours = {{ chart_hours | tojson }};
 
-</script>
+window.chartLabels = {{ chart_labels | tojson }};
+
+window.chartHours = {{ chart_hours | tojson }};
 
 </script>
 
