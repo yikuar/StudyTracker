@@ -1,9 +1,15 @@
+import os
+import json
 import gspread
+
 from google.oauth2.service_account import Credentials
+from dotenv import load_dotenv
 
 # ---------------------------------
-# GOOGLE SHEETS CONFIGURATION
+# LOAD ENVIRONMENT VARIABLES
 # ---------------------------------
+
+load_dotenv()
 
 SCOPES = [
     "https://www.googleapis.com/auth/spreadsheets",
@@ -12,19 +18,11 @@ SCOPES = [
 
 SPREADSHEET_NAME = "StudyTracker"
 
-# ---------------------------------
-# CACHE (Keep one connection alive)
-# ---------------------------------
-
 _client = None
 _sheet = None
 
 
 def get_sheet():
-    """
-    Returns a cached Google Sheet instance.
-    The connection is created only once.
-    """
 
     global _client
     global _sheet
@@ -34,10 +32,23 @@ def get_sheet():
 
     try:
 
-        creds = Credentials.from_service_account_file(
-            "credentials.json",
-            scopes=SCOPES
-        )
+        google_credentials = os.getenv("GOOGLE_CREDENTIALS")
+
+        if google_credentials:
+
+            creds_info = json.loads(google_credentials)
+
+            creds = Credentials.from_service_account_info(
+                creds_info,
+                scopes=SCOPES
+            )
+
+        else:
+
+            creds = Credentials.from_service_account_file(
+                "credentials.json",
+                scopes=SCOPES
+            )
 
         _client = gspread.authorize(creds)
 
@@ -53,5 +64,4 @@ def get_sheet():
 
         print("\n❌ Failed to connect to Google Sheets")
         print(e)
-
         raise
